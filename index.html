@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+g'gnini<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -721,6 +721,11 @@
         const sleepTrend = ref([])
         const oxygenTrend = ref([])
         
+        const heartRateHourlyTrend = ref([])
+        const stepsHourlyTrend = ref([])
+        const sleepHourlyTrend = ref([])
+        const oxygenHourlyTrend = ref([])
+        
         const updateInterval = ref(null)
         
         const heartRateStatus = computed(() => {
@@ -766,6 +771,31 @@
             name: day,
             value: Math.floor(Math.random() * 5) + 94
           }))
+          
+          const hours = []
+          for (let i = 0; i < 24; i++) {
+            hours.push(`${i}:00`)
+          }
+          
+          heartRateHourlyTrend.value = hours.map(hour => ({
+            name: hour,
+            value: Math.floor(Math.random() * 40) + 55
+          }))
+          
+          stepsHourlyTrend.value = hours.map(hour => ({
+            name: hour,
+            value: Math.floor(Math.random() * 800) + 100
+          }))
+          
+          sleepHourlyTrend.value = hours.map(hour => ({
+            name: hour,
+            value: Math.floor(Math.random() * 40) + 50
+          }))
+          
+          oxygenHourlyTrend.value = hours.map(hour => ({
+            name: hour,
+            value: Math.floor(Math.random() * 6) + 93
+          }))
         }
         
         function updateRealTimeData() {
@@ -807,6 +837,10 @@
           stepsTrend,
           sleepTrend,
           oxygenTrend,
+          heartRateHourlyTrend,
+          stepsHourlyTrend,
+          sleepHourlyTrend,
+          oxygenHourlyTrend,
           heartRateStatus,
           bloodOxygenStatus,
           sleepStatus,
@@ -1015,7 +1049,7 @@
           return {
             deviceStore,
             Watch: ElementPlusIconsVue.Watch,
-            Battery: ElementPlusIconsVue.Battery,
+            Battery: ElementPlusIconsVue.InfoFilled,
             Refresh: ElementPlusIconsVue.Refresh,
             Cpu: ElementPlusIconsVue.Cpu,
             Connection: ElementPlusIconsVue.Connection,
@@ -1123,12 +1157,24 @@
           const healthStore = useHealthStore()
           
           const chartData = computed(() => {
-            const dataMap = {
-              heartRate: healthStore.heartRateTrend,
-              steps: healthStore.stepsTrend,
-              sleep: healthStore.sleepTrend,
-              oxygen: healthStore.oxygenTrend
+            let dataMap
+            
+            if (timeRange.value === 'week') {
+              dataMap = {
+                heartRate: healthStore.heartRateTrend,
+                steps: healthStore.stepsTrend,
+                sleep: healthStore.sleepTrend,
+                oxygen: healthStore.oxygenTrend
+              }
+            } else {
+              dataMap = {
+                heartRate: healthStore.heartRateHourlyTrend,
+                steps: healthStore.stepsHourlyTrend,
+                sleep: healthStore.sleepHourlyTrend,
+                oxygen: healthStore.oxygenHourlyTrend
+              }
             }
+            
             return dataMap[props.dataKey] || []
           })
           
@@ -1280,9 +1326,9 @@
             }
           }
           
-          watch([chartData, () => props.chartType], () => {
+          watch(timeRange, () => {
             updateChart()
-          }, { deep: true })
+          })
           
           onMounted(() => {
             initChart()
@@ -1308,7 +1354,7 @@
             <div class="chart-header">
               <h3 class="chart-title">{{ title }}</h3>
               <div class="chart-controls">
-                <el-radio-group v-model="timeRange" size="small" @change="updateChart">
+                <el-radio-group v-model="timeRange" size="small">
                   <el-radio-button label="day">日</el-radio-button>
                   <el-radio-button label="week">周</el-radio-button>
                 </el-radio-group>
@@ -1384,7 +1430,7 @@
             oxygenStatusType,
             Watch: ElementPlusIconsVue.Watch,
             Bell: ElementPlusIconsVue.Bell,
-            Fire: ElementPlusIconsVue.Fire,
+            Fire: ElementPlusIconsVue.Timer,
             Timer: ElementPlusIconsVue.Timer
           }
         },
